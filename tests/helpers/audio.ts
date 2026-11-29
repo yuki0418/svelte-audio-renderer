@@ -1,19 +1,25 @@
 import { vi } from 'vitest';
 import { AudioNode, OfflineAudioContext } from 'node-web-audio-api';
 
-/** A real Web Audio context for tests (node-web-audio-api), rendering 1 s of mono audio offline. */
+export const SAMPLE_RATE = 44100;
+
 export function testContext(): BaseAudioContext {
-	return new OfflineAudioContext(1, 44100, 44100);
+	return new OfflineAudioContext(1, SAMPLE_RATE, SAMPLE_RATE);
 }
 
-/**
- * Web Audio has no way to list connections, so record every `connect()` call instead.
- * Start watching before mounting; call `stop()` (or vi.restoreAllMocks()) afterwards.
- */
+export async function render(context: BaseAudioContext): Promise<Float32Array> {
+	const buffer = await (context as OfflineAudioContext).startRendering();
+	return buffer.getChannelData(0);
+}
+
+export function peak(samples: Float32Array, fromSeconds = 0, toSeconds = 1): number {
+	const slice = samples.subarray(fromSeconds * SAMPLE_RATE, toSeconds * SAMPLE_RATE);
+	return slice.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+}
+
 export function watchConnections() {
 	const spy = vi.spyOn(AudioNode.prototype, 'connect');
 	return {
-		/** Was `from` connected to `to`? */
 		isConnected(from: unknown, to: unknown) {
 			return spy.mock.calls.some((args, i) => spy.mock.contexts[i] === from && args[0] === to);
 		},

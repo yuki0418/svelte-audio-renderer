@@ -1,8 +1,7 @@
 import { createRenderer } from 'svelte/renderer';
 import { detach, insert, makeNode, nextSibling, type TreeNode } from './tree.js';
 import { elements } from './audio/elements.js';
-import { applyAttribute } from './audio/attributes.js';
-import { attachIfRooted } from './audio/lifecycle.js';
+import { attachIfRooted, dispose, updateAttribute } from './audio/lifecycle.js';
 
 export default createRenderer<{
 	fragment: TreeNode;
@@ -35,7 +34,7 @@ export default createRenderer<{
 	hasAttribute: (el, name) => el.attrs.has(name),
 	setAttribute(el, name, value) {
 		el.attrs.set(name, value);
-		if (el.audio) applyAttribute(el.audio, name, value);
+		updateAttribute(el, name, value);
 	},
 
 	removeAttribute(el, name) {
@@ -54,7 +53,10 @@ export default createRenderer<{
 		insert(parent, node, anchor);
 		for (const n of placed) if (n.kind === 'element') attachIfRooted(n);
 	},
-	remove: detach,
+	remove(node) {
+		detach(node);
+		if (node.kind === 'element') dispose(node);
+	},
 
 	addEventListener() {},
 	removeEventListener() {}

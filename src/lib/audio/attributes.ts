@@ -5,7 +5,7 @@ export function applyAttribute(audio: AudioNode, name: string, value: unknown) {
 	const current = target[name];
 	if (isAudioParam(current)) {
 		if (typeof value === 'number') current.value = value;
-	} else if (name in target) {
+	} else if (name in target && typeof current !== 'function') {
 		target[name] = value;
 	}
 }
