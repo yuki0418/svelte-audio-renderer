@@ -12,7 +12,7 @@ function contextOf(node: TreeNode): BaseAudioContext | null {
 
 function materialise(el: TreeNode, context: BaseAudioContext) {
 	if (el.audio) return;
-	el.audio = elements[el.name](context);
+	el.audio = elements[el.name](context, el.attrs);
 	for (const [name, value] of el.attrs) applyAttribute(el.audio, name, value);
 	if (isSource(el.audio)) startSource(el, el.audio);
 }
@@ -29,7 +29,7 @@ function connectTarget(el: TreeNode): AudioNode | AudioParam | null {
 
 function connectToParent(el: TreeNode) {
 	const target = connectTarget(el);
-	if (!el.audio || !target) return;
+	if (!el.audio || !target || el.audio.numberOfOutputs === 0) return;
 	if (isAudioParam(target)) el.audio.connect(target);
 	else el.audio.connect(target);
 }

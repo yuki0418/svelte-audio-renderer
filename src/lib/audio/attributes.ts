@@ -10,12 +10,27 @@ function rememberDefault(audio: AudioNode, name: string, value: unknown) {
 	defaults.set(audio, remembered);
 }
 
+function findDescriptor(target: object, name: string): PropertyDescriptor | undefined {
+	let proto: unknown = target;
+	while (proto) {
+		const descriptor = Object.getOwnPropertyDescriptor(proto, name);
+		if (descriptor) return descriptor;
+		proto = Object.getPrototypeOf(proto);
+	}
+	return undefined;
+}
+
+function isWritable(target: object, name: string): boolean {
+	const descriptor = findDescriptor(target, name);
+	return descriptor?.writable === true || descriptor?.set !== undefined;
+}
+
 export function applyAttribute(audio: AudioNode, name: string, value: unknown) {
 	const target = audio as unknown as Properties;
 	const current = target[name];
 	if (isAudioParam(current)) {
 		if (typeof value === 'number' || typeof value === 'string') current.value = Number(value);
-	} else if (name in target && typeof current !== 'function') {
+	} else if (isWritable(target, name) && typeof current !== 'function') {
 		rememberDefault(audio, name, current);
 		target[name] = value;
 	}
