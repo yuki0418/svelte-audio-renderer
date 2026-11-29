@@ -11,7 +11,7 @@ export type TreeNode = {
 	context: BaseAudioContext | null;
 };
 
-const SMOOTHING = 0.15;
+const SMOOTHING = 0.015;
 
 /** Supported tags -> how to create their Web Audio node. */
 const factories: Record<string, (context: BaseAudioContext) => AudioNode> = {
