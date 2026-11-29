@@ -10,6 +10,11 @@ function contextOf(node: TreeNode): BaseAudioContext | null {
 	return null;
 }
 
+function indexAttribute(el: TreeNode, name: 'output' | 'input'): number {
+	const value = el.attrs.get(name);
+	return value === undefined ? 0 : Number(value);
+}
+
 function materialise(el: TreeNode, context: BaseAudioContext) {
 	if (el.audio) return;
 	el.audio = elements[el.name](context, el.attrs);
@@ -30,8 +35,9 @@ function connectTarget(el: TreeNode): AudioNode | AudioParam | null {
 function connectToParent(el: TreeNode) {
 	const target = connectTarget(el);
 	if (!el.audio || !target || el.audio.numberOfOutputs === 0) return;
-	if (isAudioParam(target)) el.audio.connect(target);
-	else el.audio.connect(target);
+	const output = indexAttribute(el, 'output');
+	if (isAudioParam(target)) el.audio.connect(target, output);
+	else el.audio.connect(target, output, indexAttribute(el, 'input'));
 }
 
 function reconnect(el: TreeNode) {
@@ -63,9 +69,11 @@ export function attachIfRooted(el: TreeNode) {
 	if (context) attach(el, context);
 }
 
+const connectionAttributes = new Set(['param', 'output', 'input']);
+
 export function updateAttribute(el: TreeNode, name: string, value: unknown) {
 	if (!el.audio) return;
-	if (name === 'param') {
+	if (connectionAttributes.has(name)) {
 		reconnect(el);
 	} else if (name === 'stop' && isSource(el.audio) && typeof value === 'number') {
 		el.audio.stop(value);
@@ -76,7 +84,7 @@ export function updateAttribute(el: TreeNode, name: string, value: unknown) {
 
 export function clearAttribute(el: TreeNode, name: string) {
 	if (!el.audio) return;
-	if (name === 'param') reconnect(el);
+	if (connectionAttributes.has(name)) reconnect(el);
 	else restoreDefault(el.audio, name);
 }
 

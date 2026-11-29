@@ -39,5 +39,9 @@ export const elements: Record<string, Create> = {
 			options.get('mediaStream') as MediaStream
 		),
 	mediaStreamDestination: (context) =>
-		liveContext(context, 'mediaStreamDestination').createMediaStreamDestination()
+		liveContext(context, 'mediaStreamDestination').createMediaStreamDestination(),
+	channelSplitter: (context, options) =>
+		context.createChannelSplitter(optionalNumber(options.get('numberOfOutputs'))),
+	channelMerger: (context, options) =>
+		context.createChannelMerger(optionalNumber(options.get('numberOfInputs')))
 };
