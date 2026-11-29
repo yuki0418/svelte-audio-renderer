@@ -1,8 +1,3 @@
-<script lang="ts">
-	import { resolve } from '$app/paths';
-</script>
+<h1>svelte-audio-renderer</h1>
 
-<h1>Examples</h1>
-
-<a href={resolve('/examples/beep')}>Beep: plain Web Audio, no renderer</a>
-<a href={resolve('/examples/keyboard')}>Keyboard</a>
+<p>A Svelte custom renderer for the Web Audio API. Examples will be added in milestone 2.</p>
