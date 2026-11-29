@@ -1,6 +1,6 @@
 import type { TreeNode } from '../tree.js';
-import { applyAttribute } from './attributes.js';
-import { isSource } from './detect.js';
+import { applyAttribute, restoreDefault } from './attributes.js';
+import { isAudioParam, isSource } from './detect.js';
 import { elements } from './elements.js';
 
 function contextOf(node: TreeNode): BaseAudioContext | null {
@@ -17,13 +17,34 @@ function materialise(el: TreeNode, context: BaseAudioContext) {
 	if (isSource(el.audio)) startSource(el, el.audio);
 }
 
+function connectTarget(el: TreeNode): AudioNode | AudioParam | null {
+	const parentAudio = el.parent?.audio;
+	if (!parentAudio) return null;
+	const name = el.attrs.get('param');
+	if (typeof name !== 'string') return parentAudio;
+	const param = (parentAudio as unknown as Record<string, unknown>)[name];
+	if (!isAudioParam(param)) throw new Error(`<${el.parent?.name}> has no AudioParam "${name}"`);
+	return param;
+}
+
+function connectToParent(el: TreeNode) {
+	const target = connectTarget(el);
+	if (!el.audio || !target) return;
+	if (isAudioParam(target)) el.audio.connect(target);
+	else el.audio.connect(target);
+}
+
+function reconnect(el: TreeNode) {
+	el.audio?.disconnect();
+	connectToParent(el);
+}
+
 function attach(el: TreeNode, context: BaseAudioContext) {
 	materialise(el, context);
 	for (const child of el.children) {
 		if (child.kind === 'element') attach(child, context);
 	}
-	const parentAudio = el.parent?.audio;
-	if (el.audio && parentAudio) el.audio.connect(parentAudio);
+	connectToParent(el);
 }
 
 function timeAttribute(el: TreeNode, name: 'start' | 'stop'): number | undefined {
@@ -44,11 +65,19 @@ export function attachIfRooted(el: TreeNode) {
 
 export function updateAttribute(el: TreeNode, name: string, value: unknown) {
 	if (!el.audio) return;
-	if (name === 'stop' && isSource(el.audio) && typeof value === 'number') {
+	if (name === 'param') {
+		reconnect(el);
+	} else if (name === 'stop' && isSource(el.audio) && typeof value === 'number') {
 		el.audio.stop(value);
 	} else {
 		applyAttribute(el.audio, name, value);
 	}
+}
+
+export function clearAttribute(el: TreeNode, name: string) {
+	if (!el.audio) return;
+	if (name === 'param') reconnect(el);
+	else restoreDefault(el.audio, name);
 }
 
 export function dispose(el: TreeNode) {
