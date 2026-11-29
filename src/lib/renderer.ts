@@ -11,6 +11,8 @@ export type TreeNode = {
 	context: BaseAudioContext | null;
 };
 
+const SMOOTHING = 0.15;
+
 /** Supported tags -> how to create their Web Audio node. */
 const factories: Record<string, (context: BaseAudioContext) => AudioNode> = {
 	oscillator: (context) => context.createOscillator(),
@@ -90,11 +92,19 @@ function isSource(node: AudioNode): node is AudioScheduledSourceNode {
 	return 'start' in node && typeof node.start === 'function';
 }
 
-function applyAttribute(audio: AudioNode, name: string, value: unknown) {
+function applyAttribute(audio: AudioNode, name: string, value: unknown, smooth: boolean) {
 	const target = audio as unknown as Record<string, unknown>;
 	const current = target[name];
 	if (isAudioParam(current)) {
-		if (typeof value === 'number') current.value = value;
+		if (typeof value !== 'number') return;
+
+		if (smooth) {
+			const now = audio.context.currentTime;
+			current.cancelScheduledValues(now);
+			current.setTargetAtTime(value, now, SMOOTHING);
+		} else {
+			current.value = value;
+		}
 	} else {
 		target[name] = value;
 	}
@@ -104,7 +114,7 @@ function applyAttribute(audio: AudioNode, name: string, value: unknown) {
 function materialise(el: TreeNode, context: BaseAudioContext) {
 	if (el.audio) return;
 	el.audio = factories[el.name](context);
-	for (const [name, value] of el.attrs) applyAttribute(el.audio, name, value);
+	for (const [name, value] of el.attrs) applyAttribute(el.audio, name, value, false);
 	if (isSource(el.audio)) el.audio.start();
 }
 
@@ -173,7 +183,7 @@ export default createRenderer<{
 	hasAttribute: (el, name) => el.attrs.has(name),
 	setAttribute(el, name, value) {
 		el.attrs.set(name, value);
-		if (el.audio) applyAttribute(el.audio, name, value);
+		if (el.audio) applyAttribute(el.audio, name, value, true);
 	},
 	removeAttribute(el, name) {
 		el.attrs.delete(name);
