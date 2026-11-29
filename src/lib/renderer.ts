@@ -1,14 +1,13 @@
-import { createRenderer } from 'svelte/renderer';
+import type { Renderer } from 'svelte/renderer';
 import { detach, insert, makeNode, nextSibling, type TreeNode } from './tree.js';
 import { elements } from './audio/elements.js';
 import { attachIfRooted, clearAttribute, dispose, updateAttribute } from './audio/lifecycle.js';
+import { createRoot } from './root.js';
+import { getAudioContext } from './context.js';
 
-export default createRenderer<{
-	fragment: TreeNode;
-	element: TreeNode;
-	text: TreeNode;
-	comment: TreeNode;
-}>({
+type Nodes = { fragment: TreeNode; element: TreeNode; text: TreeNode; comment: TreeNode };
+
+const renderer = {
 	createFragment: () => makeNode('fragment'),
 	createElement(name) {
 		if (!(name in elements)) {
@@ -59,6 +58,10 @@ export default createRenderer<{
 		if (node.kind === 'element') dispose(node);
 	},
 
+	embed: () => ({ container: createRoot({ context: getAudioContext() }) }),
+
 	addEventListener() {},
 	removeEventListener() {}
-});
+} satisfies Renderer<Nodes>;
+
+export default renderer;

@@ -30,6 +30,14 @@ export default defineConfig({
 					environment: './tests/setup/client-environment.ts',
 					include: ['tests/**/*.svelte.{test,spec}.{js,ts}']
 				}
+			},
+			{
+				extends: './vite.config.ts',
+				test: {
+					name: 'ssr',
+					environment: 'node',
+					include: ['tests/**/*.ssr.{test,spec}.{js,ts}']
+				}
 			}
 		]
 	}
