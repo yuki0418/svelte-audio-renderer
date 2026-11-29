@@ -24,11 +24,11 @@ export default defineConfig({
 		projects: [
 			{
 				extends: './vite.config.ts',
+				resolve: { conditions: ['svelte-custom-renderer'] },
 				test: {
-					name: 'server',
-					environment: 'node',
-					include: ['src/**/*.{test,spec}.{js,ts}'],
-					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
+					name: 'renderer',
+					environment: './tests/setup/client-environment.ts',
+					include: ['tests/**/*.svelte.{test,spec}.{js,ts}']
 				}
 			}
 		]
