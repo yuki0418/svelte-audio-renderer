@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { renderer, createRoot } from '#lib/index.js';
-import { fakeAudioContext } from '../helpers/fake-audio';
+import { makeNode } from '#lib/tree.js';
+import { testContext } from '../helpers/audio';
 import { show } from '../helpers/tree';
 import Counter from '../fixtures/Counter.svelte';
 
-const el = (name: string) => renderer.createElement(name);
+// plain tree nodes with any name: these tests are about the tree, not about audio elements
+const el = (name: string) => makeNode('element', name);
 
 describe('tree operations', () => {
 	it('appends children when the anchor is null', () => {
@@ -88,20 +90,18 @@ describe('tree operations', () => {
 describe('rendering a component', () => {
 	it('builds, updates and removes content', () => {
 		const props = $state({ count: 1 });
-		const root = createRoot({ context: fakeAudioContext().context });
+		const root = createRoot({ context: testContext() });
 		const app = mount(Counter, { renderer, target: root, props });
 		flushSync();
-		expect(show(root)).toBe('<#root>[<gain gain=0.2>[<oscillator frequency=220>]]');
+		expect(show(root)).toBe('<#root>[<gain gain=0.2>[<gain gain=1>]]');
 
 		props.count = 3;
 		flushSync();
-		expect(show(root)).toBe(
-			'<#root>[<gain gain=0.2>[<oscillator frequency=660>, <oscillator frequency=330>]]'
-		);
+		expect(show(root)).toBe('<#root>[<gain gain=0.2>[<gain gain=3>, <gain gain=0.3>]]');
 
 		props.count = 1;
 		flushSync();
-		expect(show(root)).toBe('<#root>[<gain gain=0.2>[<oscillator frequency=220>]]');
+		expect(show(root)).toBe('<#root>[<gain gain=0.2>[<gain gain=1>]]');
 
 		void unmount(app);
 		flushSync();

@@ -1,28 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { renderer, createRoot } from '#lib/index.js';
-import { fakeAudioContext } from '../helpers/fake-audio';
+import { testContext } from '../helpers/audio';
 
 describe('createRoot', () => {
 	it('uses the context destination as its audio node', () => {
-		const { fake, context } = fakeAudioContext();
-		expect(createRoot({ context }).audio).toBe(fake.destination);
+		const context = testContext();
+		expect(createRoot({ context }).audio).toBe(context.destination);
 	});
 
 	it('remembers its context', () => {
-		const { context } = fakeAudioContext();
+		const context = testContext();
 		expect(createRoot({ context }).context).toBe(context);
 	});
 
 	it('gives each root its own context', () => {
-		const a = createRoot({ context: fakeAudioContext().context });
-		const b = createRoot({ context: fakeAudioContext().context });
+		const a = createRoot({ context: testContext() });
+		const b = createRoot({ context: testContext() });
 		expect(a.context).not.toBe(b.context);
 	});
 
 	it('creates elements as plans, without audio nodes', () => {
-		const { fake } = fakeAudioContext();
-		const node = renderer.createElement('oscillator');
-		expect(node.audio).toBe(null);
-		expect(fake.created).toHaveLength(0);
+		expect(renderer.createElement('gain').audio).toBe(null);
 	});
 });

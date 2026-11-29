@@ -1,5 +1,8 @@
 import { createRenderer } from 'svelte/renderer';
 import { detach, insert, makeNode, nextSibling, type TreeNode } from './tree.js';
+import { elements } from './audio/elements.js';
+import { applyAttribute } from './audio/attributes.js';
+import { attachIfRooted } from './audio/lifecycle.js';
 
 export default createRenderer<{
 	fragment: TreeNode;
@@ -8,7 +11,13 @@ export default createRenderer<{
 	comment: TreeNode;
 }>({
 	createFragment: () => makeNode('fragment'),
-	createElement: (name) => makeNode('element', name),
+	createElement(name) {
+		if (!(name in elements)) {
+			const supported = Object.keys(elements).join(', ');
+			throw new Error(`Unknown audio element <${name}>. Supported: ${supported}`);
+		}
+		return makeNode('element', name);
+	},
 	createText: (data) => makeNode('text', '', data),
 	createComment: (data) => makeNode('comment', '', data),
 
@@ -26,7 +35,9 @@ export default createRenderer<{
 	hasAttribute: (el, name) => el.attrs.has(name),
 	setAttribute(el, name, value) {
 		el.attrs.set(name, value);
+		if (el.audio) applyAttribute(el.audio, name, value);
 	},
+
 	removeAttribute(el, name) {
 		el.attrs.delete(name);
 	},
@@ -36,7 +47,13 @@ export default createRenderer<{
 	getLastChild: (node) => node.children.at(-1) ?? null,
 	getNextSibling: nextSibling,
 
-	insert,
+	insert(parent, node, anchor) {
+		// the nodes actually placed: a fragment places its children
+		const placed = node.kind === 'fragment' ? [...node.children] : [node];
+		for (const n of placed) n.audio?.disconnect(); // a live node being moved leaves its old parent
+		insert(parent, node, anchor);
+		for (const n of placed) if (n.kind === 'element') attachIfRooted(n);
+	},
 	remove: detach,
 
 	addEventListener() {},

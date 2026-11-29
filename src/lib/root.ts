@@ -1,4 +1,4 @@
-import { makeNode, type TreeNode } from './tree';
+import { makeNode, type TreeNode } from './tree.js';
 
 /**
  * The root a component's audio tree is mounted into.

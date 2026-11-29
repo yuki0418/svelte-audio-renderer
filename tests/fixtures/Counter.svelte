@@ -5,8 +5,8 @@
 </script>
 
 <gain gain={0.2}>
-	<oscillator frequency={220 * count}></oscillator>
+	<gain gain={count}></gain>
 	{#if count >= 3}
-		<oscillator frequency={330}></oscillator>
+		<gain gain={0.3}></gain>
 	{/if}
 </gain>
