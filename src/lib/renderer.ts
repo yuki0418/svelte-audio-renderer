@@ -2,6 +2,7 @@ import { createRenderer } from 'svelte/renderer';
 import { detach, insert, makeNode, nextSibling, type TreeNode } from './tree.js';
 import { elements } from './audio/elements.js';
 import { attachIfRooted, dispose, updateAttribute } from './audio/lifecycle.js';
+import { restoreDefault } from './audio/attributes.js';
 
 export default createRenderer<{
 	fragment: TreeNode;
@@ -39,6 +40,7 @@ export default createRenderer<{
 
 	removeAttribute(el, name) {
 		el.attrs.delete(name);
+		if (el.audio) restoreDefault(el.audio, name);
 	},
 
 	getParent: (node) => node.parent,
