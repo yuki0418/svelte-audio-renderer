@@ -1,11 +1,16 @@
 import type { Environment } from 'vitest/runtime';
+import { AudioWorkletNode } from 'node-web-audio-api';
 
-// Run tests in Node, but have Vite compile Svelte components the *client* way,
-// so they actually call our custom renderer.
 export default {
 	name: 'node-client',
 	viteEnvironment: 'client',
-	setup() {
-		return { teardown() {} };
+	setup(global: typeof globalThis) {
+		// browsers have AudioWorkletNode as a global, node-web-audio-api only exports it
+		Object.assign(global, { AudioWorkletNode });
+		return {
+			teardown() {
+				Reflect.deleteProperty(global, 'AudioWorkletNode');
+			}
+		};
 	}
 } satisfies Environment;

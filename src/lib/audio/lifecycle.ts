@@ -1,5 +1,5 @@
 import type { TreeNode } from '../tree.js';
-import { applyAttribute, restoreDefault } from './attributes.js';
+import { applyAttribute, paramOf, restoreDefault } from './attributes.js';
 import { isAudioParam, isSource } from './detect.js';
 import { elements } from './elements.js';
 
@@ -27,8 +27,8 @@ function connectTarget(el: TreeNode): AudioNode | AudioParam | null {
 	if (!parentAudio) return null;
 	const name = el.attrs.get('param');
 	if (typeof name !== 'string') return parentAudio;
-	const param = (parentAudio as unknown as Record<string, unknown>)[name];
-	if (!isAudioParam(param)) throw new Error(`<${el.parent?.name}> has no AudioParam "${name}"`);
+	const param = paramOf(parentAudio, name);
+	if (!param) throw new Error(`<${el.parent?.name}> has no AudioParam "${name}"`);
 	return param;
 }
 

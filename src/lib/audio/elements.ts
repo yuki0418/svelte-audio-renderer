@@ -12,6 +12,33 @@ function optionalNumber(value: unknown): number | undefined {
 	return value === undefined ? undefined : Number(value);
 }
 
+const workletOptionNames = [
+	'numberOfInputs',
+	'numberOfOutputs',
+	'outputChannelCount',
+	'parameterData',
+	'processorOptions'
+] as const;
+
+function workletOptions(options: Options): AudioWorkletNodeOptions {
+	return Object.fromEntries(
+		workletOptionNames.filter((name) => options.has(name)).map((name) => [name, options.get(name)])
+	);
+}
+
+function createAudioWorklet(context: BaseAudioContext, options: Options): AudioWorkletNode {
+	const name = options.get('name');
+	if (typeof name !== 'string') {
+		throw new Error(
+			'<audioWorklet> needs a name="..." attribute: the name given to registerProcessor()'
+		);
+	}
+	if (typeof AudioWorkletNode === 'undefined') {
+		throw new Error('<audioWorklet> needs AudioWorkletNode, which this environment does not have');
+	}
+	return new AudioWorkletNode(context, name, workletOptions(options));
+}
+
 export const elements: Record<string, Create> = {
 	gain: (context) => context.createGain(),
 	oscillator: (context) => context.createOscillator(),
@@ -43,5 +70,6 @@ export const elements: Record<string, Create> = {
 	channelSplitter: (context, options) =>
 		context.createChannelSplitter(optionalNumber(options.get('numberOfOutputs'))),
 	channelMerger: (context, options) =>
-		context.createChannelMerger(optionalNumber(options.get('numberOfInputs')))
+		context.createChannelMerger(optionalNumber(options.get('numberOfInputs'))),
+	audioWorklet: createAudioWorklet
 };
