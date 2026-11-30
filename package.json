@@ -1,6 +1,6 @@
 {
 	"name": "svelte-audio-renderer",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"description": "A Svelte custom renderer for the Web Audio API: write audio graphs as Svelte components",
 	"license": "MIT",
 	"repository": {
