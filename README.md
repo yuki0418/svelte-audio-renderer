@@ -2,6 +2,8 @@
 
 A [Svelte custom renderer](https://svelte.dev/docs/svelte/custom-renderers) for the [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API). Write audio graphs as Svelte components: tags are audio nodes, attributes are their properties, nesting is `connect()`.
 
+**[Documentation and live examples](https://yuki0418.github.io/svelte-audio-renderer/)**
+
 ```svelte
 <gain gain={0.2}>
 	<biquadFilter type="lowpass" frequency={cutoff}>
@@ -217,7 +219,7 @@ In Node, for example with [node-web-audio-api](https://github.com/ircam-ismm/nod
 
 ```sh
 bun install
-bun run dev     # the examples in src/routes/examples
+bun run dev     # the docs site and examples in src/routes
 bun run test    # Vitest, on node-web-audio-api, with real rendered samples
 bun run check   # svelte-check, including the type tests in tests/types
 bun run lint
