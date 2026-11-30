@@ -217,6 +217,7 @@ In Node, for example with [node-web-audio-api](https://github.com/ircam-ismm/nod
 
 ```sh
 bun install
+bun run dev     # the examples in src/routes/examples
 bun run test    # Vitest, on node-web-audio-api, with real rendered samples
 bun run check   # svelte-check, including the type tests in tests/types
 bun run lint
