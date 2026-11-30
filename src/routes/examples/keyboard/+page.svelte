@@ -6,35 +6,14 @@
 	import { published } from '../../../docs/published.js';
 	import Slider from '../../../docs/Slider.svelte';
 	import Note from '../envelope/Note.svelte';
+	import PianoKeys from '../PianoKeys.svelte';
 	import voicesSource from '../envelope/voices.svelte.ts?raw';
 	import type { Envelope } from '../envelope/envelope.js';
 	import { Voices } from '../envelope/voices.svelte.js';
 
-	interface Key {
-		label: string;
-		note: number;
-		black: boolean;
-	}
-
-	const keys: Key[] = [
-		{ label: 'a', note: 60, black: false },
-		{ label: 'w', note: 61, black: true },
-		{ label: 's', note: 62, black: false },
-		{ label: 'e', note: 63, black: true },
-		{ label: 'd', note: 64, black: false },
-		{ label: 'f', note: 65, black: false },
-		{ label: 't', note: 66, black: true },
-		{ label: 'g', note: 67, black: false },
-		{ label: 'y', note: 68, black: true },
-		{ label: 'h', note: 69, black: false },
-		{ label: 'u', note: 70, black: true },
-		{ label: 'j', note: 71, black: false },
-		{ label: 'k', note: 72, black: false }
-	];
-
 	const envelope: Envelope = { attack: 0.01, decay: 0.2, sustain: 0.6, release: 0.4 };
 	const voices = new Voices(getAudioContext());
-	const held = new SvelteMap<string, number>();
+	const held = new SvelteMap<number, number>();
 
 	let type = $state<OscillatorType>('sawtooth');
 	let volume = $state(0.15);
@@ -43,34 +22,17 @@
 		return 440 * 2 ** ((note - 69) / 12);
 	}
 
-	function press(key: Key) {
-		if (held.has(key.label)) return;
-		held.set(key.label, voices.press(frequencyOf(key.note)));
+	function press(note: number) {
+		held.set(note, voices.press(frequencyOf(note)));
 	}
 
-	function release(key: Key) {
-		const id = held.get(key.label);
+	function release(note: number) {
+		const id = held.get(note);
 		if (id === undefined) return;
 		voices.release(id);
-		held.delete(key.label);
-	}
-
-	function keyFor(event: KeyboardEvent): Key | undefined {
-		return keys.find((key) => key.label === event.key.toLowerCase());
-	}
-
-	function onkeydown(event: KeyboardEvent) {
-		const key = keyFor(event);
-		if (key && !event.repeat) press(key);
-	}
-
-	function onkeyup(event: KeyboardEvent) {
-		const key = keyFor(event);
-		if (key) release(key);
+		held.delete(note);
 	}
 </script>
-
-<svelte:window {onkeydown} {onkeyup} />
 
 <svelte:head>
 	<title>Keyboard · svelte-audio-renderer</title>
@@ -97,21 +59,7 @@
 		<span class="status">Sounding voices: {voices.list.length}</span>
 	</div>
 
-	<div class="keys">
-		{#each keys as key (key.label)}
-			<button
-				type="button"
-				class="key"
-				class:black={key.black}
-				class:pressed={held.has(key.label)}
-				onpointerdown={() => press(key)}
-				onpointerup={() => release(key)}
-				onpointerleave={() => release(key)}
-			>
-				{key.label}
-			</button>
-		{/each}
-	</div>
+	<PianoKeys onpress={press} onrelease={release} />
 
 	<div class="sliders">
 		<Slider label="Volume" bind:value={volume} min={0} max={1} step={0.01} />
@@ -136,53 +84,3 @@
 	state:
 </p>
 <CodeBlock code={published(voicesSource)} lang="ts" filename="voices.svelte.ts" />
-
-<style>
-	.keys {
-		display: grid;
-		grid-auto-flow: column;
-		grid-auto-columns: minmax(0, 1fr);
-		align-items: start;
-		gap: 3px;
-	}
-
-	.key {
-		display: flex;
-		align-items: end;
-		justify-content: center;
-		height: 10rem;
-		padding-bottom: 0.6rem;
-		border: 1px solid var(--color-border);
-		border-radius: 0 0 6px 6px;
-		background: var(--color-key);
-		color: var(--color-muted);
-		font: 500 0.8rem / 1 var(--font-mono);
-		cursor: pointer;
-		touch-action: none;
-		transition: background-color var(--duration);
-	}
-
-	.black {
-		height: 6.5rem;
-		border-color: var(--color-key-black);
-		background: var(--color-key-black);
-		color: var(--color-on-key-black);
-	}
-
-	.key:active,
-	.pressed {
-		background: var(--color-accent);
-		border-color: var(--color-accent);
-		color: var(--color-on-accent);
-	}
-
-	@media (max-width: 40rem) {
-		.key {
-			height: 8rem;
-		}
-
-		.black {
-			height: 5rem;
-		}
-	}
-</style>
