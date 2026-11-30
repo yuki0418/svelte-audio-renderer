@@ -1,5 +1,7 @@
 # svelte-audio-renderer
 
+[![npm](https://img.shields.io/npm/v/svelte-audio-renderer)](https://www.npmjs.com/package/svelte-audio-renderer)
+
 A [Svelte custom renderer](https://svelte.dev/docs/svelte/custom-renderers) for the [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API). Write audio graphs as Svelte components: tags are audio nodes, attributes are their properties, nesting is `connect()`.
 
 **[Documentation and live examples](https://yuki0418.github.io/svelte-audio-renderer/)**
