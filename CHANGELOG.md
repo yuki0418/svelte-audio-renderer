@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/yuki0418/svelte-audio-renderer/compare/v0.1.0...v0.1.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* exclude the generated CHANGELOG.md from prettier so releases pass lint ([485f281](https://github.com/yuki0418/svelte-audio-renderer/commit/485f281225909fb6bf3a095a100e5d8124e8f0e8))
+
 ## [0.1.0](https://github.com/yuki0418/svelte-audio-renderer/compare/v0.0.1...v0.1.0) (2026-11-30)
 
 
