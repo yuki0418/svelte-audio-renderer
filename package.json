@@ -7,7 +7,7 @@
 		"type": "git",
 		"url": "git+https://github.com/yuki0418/svelte-audio-renderer.git"
 	},
-	"homepage": "https://github.com/yuki0418/svelte-audio-renderer#readme",
+	"homepage": "https://yuki0418.github.io/svelte-audio-renderer/",
 	"bugs": {
 		"url": "https://github.com/yuki0418/svelte-audio-renderer/issues"
 	},
