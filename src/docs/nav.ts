@@ -52,6 +52,10 @@ export const sections: NavSection[] = [
 			{ href: '/examples/worklet', title: 'Noise worklet' },
 			{ href: '/examples/offline', title: 'Offline render' }
 		]
+	},
+	{
+		title: 'Advanced examples',
+		pages: [{ href: '/examples/drum-machine', title: 'Drum machine' }]
 	}
 ];
 
