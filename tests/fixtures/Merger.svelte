@@ -1,7 +1,7 @@
 <svelte:options customRenderer="#lib/renderer.js" />
 
 <script lang="ts">
-	let { input }: { input?: number | string } = $props();
+	let { input }: { input?: number | `${number}` } = $props();
 </script>
 
 <channelMerger numberOfInputs={2}>

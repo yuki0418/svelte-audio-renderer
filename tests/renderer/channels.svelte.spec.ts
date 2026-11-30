@@ -6,8 +6,8 @@ import { elementsOf } from '../helpers/tree';
 import Merger from '../fixtures/Merger.svelte';
 import Splitter from '../fixtures/Splitter.svelte';
 
-function mountMerger(input?: number | string) {
-	const props = $state<{ input?: number | string }>({ input });
+function mountMerger(input?: number | `${number}`) {
+	const props = $state<{ input?: number | `${number}` }>({ input });
 	const context = testContext(2);
 	const root = createRoot({ context });
 	mount(Merger, { renderer, target: root, props });
