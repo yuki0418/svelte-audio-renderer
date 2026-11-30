@@ -2,6 +2,7 @@ import type { TreeNode } from '../tree.js';
 import { applyAttribute, paramOf, restoreDefault } from './attributes.js';
 import { isAudioParam, isSource } from './detect.js';
 import { elements } from './elements.js';
+import { attachListeners, detachListeners } from './events.js';
 
 function contextOf(node: TreeNode): BaseAudioContext | null {
 	for (let n: TreeNode | null = node; n; n = n.parent) {
@@ -19,6 +20,7 @@ function materialise(el: TreeNode, context: BaseAudioContext) {
 	if (el.audio) return;
 	el.audio = elements[el.name](context, el.attrs);
 	for (const [name, value] of el.attrs) applyAttribute(el.audio, name, value);
+	attachListeners(el);
 	if (isSource(el.audio)) startSource(el, el.audio);
 }
 
@@ -93,6 +95,7 @@ export function dispose(el: TreeNode) {
 		if (child.kind === 'element') dispose(child);
 	}
 	if (!el.audio) return;
+	detachListeners(el);
 	if (isSource(el.audio)) el.audio.stop();
 	el.audio.disconnect();
 	el.audio = null;

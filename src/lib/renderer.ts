@@ -4,6 +4,7 @@ import { elements } from './audio/elements.js';
 import { attachIfRooted, clearAttribute, dispose, updateAttribute } from './audio/lifecycle.js';
 import { createRoot } from './root.js';
 import { getAudioContext } from './context.js';
+import { addListener, removeListener } from './audio/events.js';
 
 type Nodes = { fragment: TreeNode; element: TreeNode; text: TreeNode; comment: TreeNode };
 
@@ -60,8 +61,12 @@ const renderer = {
 
 	embed: () => ({ container: createRoot({ context: getAudioContext() }) }),
 
-	addEventListener() {},
-	removeEventListener() {}
+	addEventListener(el, type, handler: EventListener, options?: AddEventListenerOptions) {
+		addListener(el, { type, handler, options });
+	},
+	removeEventListener(el, type, handler: EventListener, options?: AddEventListenerOptions) {
+		removeListener(el, { type, handler, options });
+	}
 } satisfies Renderer<Nodes>;
 
 export default renderer;
