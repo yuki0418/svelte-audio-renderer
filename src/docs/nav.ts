@@ -58,7 +58,8 @@ export const sections: NavSection[] = [
 		pages: [
 			{ href: '/examples/drum-machine', title: 'Drum machine' },
 			{ href: '/examples/synth', title: 'Polyphonic synth' },
-			{ href: '/examples/effects-rack', title: 'Effects rack' }
+			{ href: '/examples/effects-rack', title: 'Effects rack' },
+			{ href: '/examples/spatial', title: 'Spatial audio' }
 		]
 	}
 ];
