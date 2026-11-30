@@ -1,10 +1,10 @@
 import type { TreeNode } from '../tree.js';
 
-type Listener = {
+interface Listener {
 	type: string;
 	handler: EventListener;
 	options?: AddEventListenerOptions;
-};
+}
 
 const listeners = new WeakMap<TreeNode, Listener[]>();
 

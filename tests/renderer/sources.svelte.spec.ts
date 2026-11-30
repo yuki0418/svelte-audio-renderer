@@ -8,7 +8,12 @@ import ConstantSource from '../fixtures/ConstantSource.svelte';
 import Oscillator from '../fixtures/Oscillator.svelte';
 import BufferSource from '../fixtures/BufferSource.svelte';
 
-type ConstantProps = { show?: boolean; offset?: number; start?: number; stop?: number };
+interface ConstantProps {
+	show?: boolean;
+	offset?: number;
+	start?: number;
+	stop?: number;
+}
 
 function mountConstant(initial: ConstantProps = {}) {
 	const props = $state(initial);

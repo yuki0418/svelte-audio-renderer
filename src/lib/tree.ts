@@ -1,4 +1,4 @@
-export type TreeNode = {
+export interface TreeNode {
 	kind: 'element' | 'text' | 'comment' | 'fragment';
 	name: string;
 	text: string;
@@ -7,7 +7,7 @@ export type TreeNode = {
 	parent: TreeNode | null;
 	audio: AudioNode | null;
 	context: BaseAudioContext | null;
-};
+}
 
 export function makeNode(kind: TreeNode['kind'], name = '', text = ''): TreeNode {
 	return {

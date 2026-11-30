@@ -6,7 +6,12 @@ import { createRoot } from './root.js';
 import { getAudioContext } from './context.js';
 import { addListener, removeListener } from './audio/events.js';
 
-type Nodes = { fragment: TreeNode; element: TreeNode; text: TreeNode; comment: TreeNode };
+interface Nodes {
+	fragment: TreeNode;
+	element: TreeNode;
+	text: TreeNode;
+	comment: TreeNode;
+}
 
 const renderer = {
 	createFragment: () => makeNode('fragment'),

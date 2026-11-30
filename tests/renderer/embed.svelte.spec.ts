@@ -6,11 +6,11 @@ import { peak, render, testContext } from '../helpers/audio';
 import HostPage from '../fixtures/HostPage.svelte';
 import HostPageWithoutContext from '../fixtures/HostPageWithoutContext.svelte';
 
-type HostProps = {
+interface HostProps {
 	createContext: () => BaseAudioContext;
 	show?: boolean;
 	onContext?: (context: BaseAudioContext) => void;
-};
+}
 
 function mountPage(initial: HostProps) {
 	const props = $state(initial);

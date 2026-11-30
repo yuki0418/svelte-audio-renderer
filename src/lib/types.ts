@@ -35,31 +35,46 @@ type RequiredAttribute<K extends string, V> = { [P in K]: V } | { [P in Lowercas
 
 type Attachment = (element: TreeNode) => void | (() => void);
 
+export interface ConnectionAttributes {
+	param?: string;
+	output?: Numeric;
+	input?: Numeric;
+	[attachment: symbol]: Attachment | false | null | undefined;
+}
+
+export interface ScheduleAttributes {
+	start?: number;
+	stop?: number;
+}
+
 export type NodeAttributes<T extends AudioNode> = {
 	[K in ParamKeys<T> as BothCases<K>]?: Numeric;
 } & {
 	[K in PropertyKeys<T> as BothCases<K>]?: PropertyValue<T[K]>;
 } & {
 	[K in EventKeys<T>]?: NonNullable<T[K]>;
-} & {
-	param?: string;
-	output?: Numeric;
-	input?: Numeric;
-	[attachment: symbol]: Attachment | false | null | undefined;
-};
+} & ConnectionAttributes;
 
-export type SourceAttributes<T extends AudioScheduledSourceNode> = NodeAttributes<T> & {
-	start?: number;
-	stop?: number;
-};
+export type SourceAttributes<T extends AudioScheduledSourceNode> = NodeAttributes<T> &
+	ScheduleAttributes;
 
-export type AudioElements = {
+interface IIRFilterAttributes {
+	feedforward: number[];
+	feedback: number[];
+}
+
+interface WorkletAttributes {
+	name: string;
+	[param: string]: unknown;
+}
+
+export interface AudioElements {
 	gain: NodeAttributes<GainNode>;
 	oscillator: SourceAttributes<OscillatorNode>;
 	bufferSource: SourceAttributes<AudioBufferSourceNode>;
 	constantSource: SourceAttributes<ConstantSourceNode>;
 	biquadFilter: NodeAttributes<BiquadFilterNode>;
-	iirFilter: NodeAttributes<IIRFilterNode> & { feedforward: number[]; feedback: number[] };
+	iirFilter: NodeAttributes<IIRFilterNode> & IIRFilterAttributes;
 	delay: NodeAttributes<DelayNode> & OptionalAttributes<{ maxDelayTime: Numeric }>;
 	dynamicsCompressor: NodeAttributes<DynamicsCompressorNode>;
 	waveShaper: NodeAttributes<WaveShaperNode>;
@@ -77,11 +92,9 @@ export type AudioElements = {
 	channelMerger: NodeAttributes<ChannelMergerNode> &
 		OptionalAttributes<{ numberOfInputs: Numeric }>;
 	audioWorklet: NodeAttributes<AudioWorkletNode> &
-		OptionalAttributes<Required<Omit<AudioWorkletNodeOptions, keyof AudioNodeOptions>>> & {
-			name: string;
-			[param: string]: unknown;
-		};
-};
+		OptionalAttributes<Required<Omit<AudioWorkletNodeOptions, keyof AudioNodeOptions>>> &
+		WorkletAttributes;
+}
 
 // svelte-check types elements through the global svelteHTML namespace, which can only be augmented this way
 declare global {
