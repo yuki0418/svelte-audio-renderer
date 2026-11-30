@@ -50,4 +50,7 @@ jobs:
       - run: bun run check
       - run: bun run lint
       - run: bun run test
-      - run: npm publish
+      # npm stage arrived in npm 12; Node 24 ships with npm 11
+      - run: npm install --global npm@12.2.2
+      # uploads the version without making it public; a maintainer approves it on npm with 2FA
+      - run: npm stage publish
