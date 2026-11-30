@@ -1,8 +1,24 @@
 {
 	"name": "svelte-audio-renderer",
 	"version": "0.0.1",
+	"description": "A Svelte custom renderer for the Web Audio API: write audio graphs as Svelte components",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yuki0418/svelte-audio-renderer.git"
+	},
+	"homepage": "https://github.com/yuki0418/svelte-audio-renderer#readme",
+	"bugs": {
+		"url": "https://github.com/yuki0418/svelte-audio-renderer/issues"
+	},
 	"keywords": [
-		"svelte"
+		"svelte",
+		"svelte5",
+		"web-audio",
+		"web-audio-api",
+		"audio",
+		"custom-renderer",
+		"synthesizer"
 	],
 	"files": [
 		"dist",
@@ -10,9 +26,7 @@
 		"!dist/**/*.spec.*"
 	],
 	"type": "module",
-	"sideEffects": [
-		"**/*.css"
-	],
+	"sideEffects": false,
 	"types": "./dist/index.d.ts",
 	"svelte": "./dist/index.js",
 	"imports": {
@@ -22,7 +36,8 @@
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
-			"svelte": "./dist/index.js"
+			"svelte": "./dist/index.js",
+			"default": "./dist/index.js"
 		}
 	},
 	"scripts": {
@@ -61,6 +76,6 @@
 		"vitest": "^5.1.0"
 	},
 	"peerDependencies": {
-		"svelte": "^5.0.0"
+		"svelte": "^5.59.0"
 	}
 }
